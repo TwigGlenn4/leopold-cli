@@ -6,6 +6,7 @@
 
 import random
 from collections import UserList
+from copy import copy
 
 from card import Card
 
@@ -40,6 +41,14 @@ class CardList(UserList[Card]):
 			src_idx += 1
 		# remove old card
 		self.data.pop(src_idx)
+
+	def peek(self) -> Card:
+		"""Get a copy of the card at the end of the deck."""
+		return copy(self.data[-1])
+
+	def pop_end(self) -> Card:
+		"""Pop the card at the end of the deck."""
+		return self.data.pop(-1)
 
 
 	def __str__(self):

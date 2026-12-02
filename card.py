@@ -43,6 +43,13 @@ class Card:
 	def __lt__(self, other:Self) -> bool:
 		"""Strictly rank-based. True if rank of self < rank of other. K < A < Joker."""
 		return self.value() < other.value()
+
+	def __eq__(self, other:Self) -> bool:
+		"""Rank and Suit equality"""
+		return self.suit == other.suit and self.rank == other.rank
+
+	def __copy__(self) -> Self:
+		return type(self)(self.rank, self.suit)
 	
 	def value(self) -> int:
 		"""Gets the value of a card's rank. Note: always treats Ace as high with value 14.\n

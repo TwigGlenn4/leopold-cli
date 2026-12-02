@@ -1,3 +1,5 @@
+from copy import copy
+
 from card import Card
 
 
@@ -30,6 +32,20 @@ def test_lt():
 	assert Card("9", "H") < Card("K", "D") # num < K
 	assert Card("K", "H") < Card("A", "D") # K < A
 	assert Card("A", "H") < Card("Joker") # A < Joker
+
+def test_eq():
+	assert Card("2", "H") != Card("3", "D") # complete mismatch
+	assert Card("2", "H") != Card("3", "H") # suit match
+	assert Card("9", "H") != Card("9", "D") # rank match
+	assert Card("6", "S") == Card("6", "S") # exact match
+	assert Card("Joker") == Card("Joker") # joker match
+
+def test_copy():
+	c1 = Card("4", "D")
+	c2 = copy(c1)
+	assert not c1 is c2 # verify they aren't the same object
+	c1.suit = "H"
+	assert c2.suit == "D" # verfy changes to c1 do not apply to c2
 
 def test_sort_rank_key():
 	# SUIT_ORDER = {"C":1, "H":2, "S":3, "D":4}
