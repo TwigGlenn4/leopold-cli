@@ -15,7 +15,6 @@ def prompt_limited_options(prompt: str, options: list[str]) -> str:
 	return response
 
 
-
 def prompt_player_count() -> int:
 	num_players: int = 0
 	while num_players <= 1:
@@ -24,6 +23,7 @@ def prompt_player_count() -> int:
 		except ValueError:
 			print("Please enter an integer number of players greater than 1")
 	return num_players
+
 
 class Leopold:
 
@@ -152,9 +152,6 @@ class Leopold:
 	def _player_turn_end(self, player: Player) -> None:
 		print("Ending turn, pick a card to discard")
 		discard_index: int = -1
-		# items = ", ".join(str(item) for item in self.data)
-		# return f"[{items}]"
-
 		indexed_card_string: str = player.hand_str_indexed()
 
 		while True:
