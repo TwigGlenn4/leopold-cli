@@ -54,4 +54,19 @@ class CardList(UserList[Card]):
 	def __str__(self):
 		items = ", ".join(str(item) for item in self.data)
 		return f"[{items}]"
+
+	def str(self, redacted: bool = False) -> str:
+		if redacted:
+			blanks: list[str] = []
+			for i in range(len(self.data)):
+				blanks.append("**")
+			items = ", ".join(blanks)
+			return f"[{items}]"
+		else:
+			return str(self)
 	
+	def str_indexed(self) -> str:
+		indexed_cards: list[str] = []
+		for index, card in enumerate(self.data):
+			indexed_cards.append(f"{index}: {card}")
+		return ",  ".join(indexed_cards)

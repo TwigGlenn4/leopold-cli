@@ -100,10 +100,13 @@ class Leopold:
 		print(f"Cards in deck: {len(self.deck):03d}\t Top card on discard: {self.discard.peek()}\t Play out: {self.game_stage_string()}")
 		for player_num, player in enumerate(self.players):
 			is_active: str = " "
-			hand: str = player.hand_str(redacted=redact_other_player_hands and (player_num != self.current_player_turn))
+			hand: str = player.hand.str(redacted=redact_other_player_hands and (player_num != self.current_player_turn))
 			if player_num == self.current_player_turn:
 				is_active = "-"
-			print(f"{is_active} {player.name}'s hand: {hand}")
+			playouts = ""
+			if player.has_played_out():
+				playouts = f"\t  Playouts: {player.playout_cards_str()}"
+			print(f"{is_active} {player.name}'s hand: {hand}{playouts}")
 
 	# @staticmethod
 	# def _redacted_cardlist_str(length: int = 1) -> str:
@@ -124,18 +127,38 @@ class Leopold:
 		self.print_game_state(f"{player.name}'s turn", True)
 		self._player_turn_draw(player)
 
+		if not player.has_played_out():
+			while True:
+				print(f"Your hand: {player.hand}")
+				play_response = prompt_limited_options("Play your turn.\n  1: Rearrange your hand\n  2: End turn and discard a card\n  3: Play out\n", ["1", "2", "3"])
+				match play_response:
+					case "1":
+						player.rearrange_hand()
+					case "2":
+						self._player_turn_end(player)
+						break
+					case "3":
+						if player.play_out(Leopold.GAME_STAGES[self.current_stage]):
+							self._player_turn_played_out(player)
+							break
+
+		else:
+			self._player_turn_played_out(player)
+
+	def _player_turn_played_out(self, player: Player) -> None:
 		while True:
-			print(f"Your hand: {player.hand_str()}")
-			play_response = prompt_limited_options("Play your turn.\n  1: Rearrange your hand\n  2: Play out\n  3: End turn and discard a card\n", ["1", "2", "3"])
+			print(f"Your hand: {player.hand}")
+			print(f"Your Playouts:\n{player.playout_cards_str(multiline_indent=2, stage=Leopold.GAME_STAGES[self.current_stage])}")
+			play_response = prompt_limited_options("Play your turn.\n  1: Rearrange your hand\n  2: End turn and discard a card\n  3: Extend a playout\n", ["1", "2", "3"])
 			match play_response:
 				case "1":
 					player.rearrange_hand()
 				case "2":
-					print("Not Implemented Yet")
-				case "3":
 					self._player_turn_end(player)
 					break
-
+				case "3":
+					print("End a playout is not yet implemented!")
+	
 	def _player_turn_draw(self, player: Player) -> None:
 		draw_response = prompt_limited_options(f"Draw a card.\n  1: Draw random card from deck\n  2: Draw {self.discard.peek()} from discard\n", ["1", "2"])
 		match draw_response:
@@ -152,7 +175,7 @@ class Leopold:
 	def _player_turn_end(self, player: Player) -> None:
 		print("Ending turn, pick a card to discard")
 		discard_index: int = -1
-		indexed_card_string: str = player.hand_str_indexed()
+		indexed_card_string: str = player.hand.str_indexed()
 
 		while True:
 			# list cards with index
